@@ -4974,3 +4974,46 @@ describe("FRT-290 불투명 첨부만 있는 완료 섹션", () => {
     expect(custom.find(s => s.key === "s1")?.children[0].value).toEqual(value)
   })
 })
+
+describe("FRT-289 프로젝트 행 참조", () => {
+  const blocks = careerBlocks().extensionBlocks
+  const source = blocks.find(b => b.linkConfig?.targetSectionId === "career-tasks")!
+  const target = blocks.find(b => b.key?.startsWith("career-tasks.") && b.type === "repeatable-cell")!
+
+  function load(version: number, ids: unknown[], refs: unknown[], future = false) {
+    const saved = [
+      { ...source, value: { ...source.value, rows: refs.map((linkedProjectRowId, i) =>
+        ({ id: i ? 5 : "5", cells: { item: "성과" }, linkedProjectRowId, extra: "keep" })) } },
+      { ...target, value: { ...target.value, ...(future ? { type: "future-table" } : {}), rows: ids.map((id, i) =>
+        id === null ? null : { id, cells: { project: String(i) } }) } },
+    ]
+    return toExperienceV2(makeExperience({ content: version === 1 ? { extensionBlocks: saved } : {
+      schema_version: 2, fields: Object.fromEntries(saved.map(b => [b.key, b.value])),
+    } }))
+  }
+  function links(exp: ExperienceV2) {
+    const value = exp.extensionBlocks.find(b => b.key === source.key)!.value as RepeatableCellBlockValue
+    return value.rows.map(r => r.linkedProjectRowId)
+  }
+  it.each([1, 2])("v%i 대상의 실제 보정 ID를 따르고 저장 후에도 유지한다", version => {
+    const exp = load(version, ["5", null, 5, "5-1"], [5, "5"])
+    expect(links(exp)).toEqual(["5-2", "5"])
+    expect(links(toExperienceV2(makeExperience({ content: toSavePayload(exp).content })))).toEqual(["5-2", "5"])
+    expect(links(load(version, [5, "5"], ["5", 5]))).toEqual(["5-1", "5"])
+  })
+  it("미래 표는 해석하지 않고 확장 데이터도 보존한다", () => {
+    const exp = load(2, ["5", 5], [5], true)
+    expect(links(exp)).toEqual(["5"])
+    expect(exp.extensionBlocks.find(b => b.key === target.key)?.value).toMatchObject({
+      type: "future-table", rows: [{ id: "5" }, { id: 5 }],
+    })
+    const repaired = load(2, ["5", 5], [5])
+    expect(repaired.extensionBlocks.find(b => b.key === source.key)?.value).toMatchObject({
+      rows: [{ linkedProjectRowId: "5-1", extra: "keep" }],
+    })
+  })
+  it("소스 자체 충돌이나 중복된 원본 ID로 대상을 추측하지 않는다", () => {
+    expect(links(load(2, ["5"], ["5", 5]))).toEqual(["5", "5"])
+    expect(links(load(2, ["5", 5, 5], [5]))).toEqual(["5"])
+  })
+})
