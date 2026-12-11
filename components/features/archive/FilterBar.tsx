@@ -1,5 +1,6 @@
 "use client"
 
+import { SelectionChip } from "./SelectionChip"
 import { Search, X, SlidersHorizontal, BookmarkPlus } from "lucide-react"
 import { useRef, useState } from "react"
 import type { LibraryFilter, SortBy, ExperienceTypeId, ExperienceStatus } from "@/types/archive"
@@ -139,14 +140,16 @@ export default function FilterBar({
         <div className="flex flex-col gap-3">
           {/* Status filters */}
           <div className="flex gap-2">
-            <FilterChip
+            <SelectionChip
+              variant="filter"
               label="작성 중"
-              active={filter.statuses?.includes("draft") ?? false}
+              selected={filter.statuses?.includes("draft") ?? false}
               onClick={() => onToggleStatus("draft")}
             />
-            <FilterChip
+            <SelectionChip
+              variant="filter"
               label="완료"
-              active={filter.statuses?.includes("complete") ?? false}
+              selected={filter.statuses?.includes("complete") ?? false}
               onClick={() => onToggleStatus("complete")}
             />
           </div>
@@ -160,10 +163,11 @@ export default function FilterBar({
                   <p className="text-caption text-text-tertiary mb-1">{cat.label}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {types.map(t => (
-                      <FilterChip
+                      <SelectionChip
+                        variant="filter"
                         key={t.id}
                         label={t.label}
-                        active={filter.typeIds?.includes(t.id) ?? false}
+                        selected={filter.typeIds?.includes(t.id) ?? false}
                         onClick={() => onToggleType(t.id)}
                       />
                     ))}
@@ -234,23 +238,5 @@ export default function FilterBar({
         </div>
       )}
     </div>
-  )
-}
-
-function FilterChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={[
-        "rounded-full px-2.5 py-1 text-caption transition-colors",
-        active
-          ? "bg-brand text-text-on-brand"
-          : "bg-surface-tertiary text-text-secondary hover:bg-surface-secondary",
-      ].join(" ")}
-    >
-      {label}
-    </button>
   )
 }
