@@ -1,5 +1,6 @@
 "use client"
 
+import { RoleBadge } from "../SelectionChip"
 import { useRef } from "react"
 import { Check } from "lucide-react"
 import { useRoleHistory } from "@/contexts/RoleHistoryContext"
@@ -65,12 +66,7 @@ export default function RoleChips({ value, onChange, readOnly, inline, ariaLabel
     return (
       <span className="inline-flex flex-wrap items-center gap-1">
         {shown.map(role => (
-          <span
-            key={role}
-            className="inline-flex shrink-0 items-center rounded-full bg-surface-brand px-2 py-0.5 text-caption font-medium text-brand-dark"
-          >
-            {role}
-          </span>
+          <RoleBadge key={role} variant="readOnly">{role}</RoleBadge>
         ))}
       </span>
     )
@@ -119,15 +115,7 @@ export default function RoleChips({ value, onChange, readOnly, inline, ariaLabel
         // 등록 목록에서 사라진 값(구 데이터·손상값)은 회색으로 구분해 그대로 지울 수 있게 둔다.
         const orphan = !roles.includes(role)
         return (
-          <span
-            key={role}
-            className={[
-              "inline-flex shrink-0 items-center gap-0.5 rounded-full border pl-2 pr-1 py-0.5 text-caption font-medium",
-              orphan
-                ? "border-border bg-surface-secondary text-text-tertiary"
-                : "border-brand bg-surface-brand text-brand-dark",
-            ].join(" ")}
-          >
+          <RoleBadge key={role} variant={orphan ? "orphan" : "registered"}>
             {role}
             <button
               type="button"
@@ -137,7 +125,7 @@ export default function RoleChips({ value, onChange, readOnly, inline, ariaLabel
             >
               ×
             </button>
-          </span>
+          </RoleBadge>
         )
       })}
     </span>

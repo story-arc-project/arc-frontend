@@ -1,5 +1,6 @@
 "use client"
 
+import { SelectionChip } from "./SelectionChip"
 import type React from "react"
 import { createElement, useMemo, useState } from "react"
 import { Pencil } from "lucide-react"
@@ -68,7 +69,8 @@ export default function TypeSelector({ selectedId, onSelect, disabled, onRequest
         <div>
           <h3 className="text-field-label text-text-primary mb-2">경험 유형</h3>
           <div className="flex flex-wrap items-center gap-2">
-            <TypeChip
+            <SelectionChip
+              variant="type"
               icon={createElement(getIcon(selectedInfo.icon), { size: 14 })}
               label={selectedInfo.label}
               selected
@@ -116,7 +118,8 @@ export default function TypeSelector({ selectedId, onSelect, disabled, onRequest
               {types.map(t => {
                 const Icon = getIcon(t.icon)
                 return (
-                  <TypeChip
+                  <SelectionChip
+                    variant="type"
                     key={t.id}
                     icon={<Icon size={14} />}
                     label={t.label}
@@ -131,38 +134,5 @@ export default function TypeSelector({ selectedId, onSelect, disabled, onRequest
         )
       })}
     </div>
-  )
-}
-
-function TypeChip({
-  icon,
-  label,
-  selected,
-  disabled,
-  onClick,
-}: {
-  icon: React.ReactNode
-  label: string
-  selected: boolean
-  disabled?: boolean
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled && !selected}
-      className={[
-        "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-body-sm transition-colors",
-        selected
-          ? "bg-brand text-text-on-brand"
-          : "bg-surface border border-border text-text-secondary hover:border-brand hover:text-text-primary",
-        disabled && !selected ? "opacity-40 cursor-not-allowed" : "cursor-pointer",
-      ].join(" ")}
-      aria-pressed={selected}
-    >
-      {icon}
-      {label}
-    </button>
   )
 }
