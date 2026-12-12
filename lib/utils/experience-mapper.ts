@@ -40,6 +40,8 @@ import {
   isValueOccupied,
   normalizeBlockValue,
   normalizeBlocks,
+  storedBlocks,
+  isPlainObject,
   type BlockDefs,
 } from "@/lib/utils/block-utils"
 import { normalizeHiddenKeys, parseHiddenKeys } from "@/lib/utils/hidden-fields"
@@ -1057,6 +1059,57 @@ function orphanFieldsToBlocks(
   return out
 }
 
+// FRT-289: repairRows가 남긴 순서대로 원본과 대조한다. 문자열 변환 뒤에는
+// 5와 "5"를 구분할 수 없으므로 참조와 대상 양쪽의 원본을 함께 사용한다.
+function restoreProjectLinks(
+  tmpl: TemplateV2,
+  blocks: Block[],
+  original: (block: Block) => BlockValue | undefined,
+): Block[] {
+  const byKey = new Map<string, Block | undefined>()
+  for (const block of blocks) {
+    if (block.key) byKey.set(block.key, byKey.has(block.key) ? undefined : block)
+  }
+
+  function storedRows(block: Block) {
+    const raw = original(block)
+    if (raw?.type !== "repeatable-cell" || !Array.isArray(raw.rows)) return
+    return (raw.rows as unknown[]).filter(isPlainObject)
+  }
+
+  const replacements = new Map<Block, Block>()
+  for (const definition of tmpl.extensions.flatMap(section => section.blocks)) {
+    if (!definition.linkConfig || !definition.key) continue
+    const source = byKey.get(definition.key)
+    const section = tmpl.extensions.find(s => s.id === definition.linkConfig?.targetSectionId)
+    const targetKey = section?.blocks.find(b => b.type === "repeatable-cell")?.key
+    const target = targetKey && byKey.get(targetKey)
+    if (!target || target === source || target.value.type !== "repeatable-cell" ||
+        source?.value.type !== "repeatable-cell") continue
+
+    const targets = storedRows(target)
+    if (!targets || targets.length !== target.value.rows.length) continue
+    if (!targets.some(r => typeof r.id === "number" && Number.isFinite(r.id))) continue
+    // 같은 타입까지 중복되면 어느 행인지 알 수 없다. 기존 참조를 그대로 둔다.
+    const ids = new Map<unknown, string | undefined>()
+    for (const [i, { id }] of targets.entries()) {
+      if (!(typeof id === "string" && id) && !Number.isFinite(id)) continue
+      ids.set(id, ids.has(id) ? undefined : target.value.rows[i].id)
+    }
+    const sources = storedRows(source)
+    if (!sources || sources.length !== source.value.rows.length) continue
+    let changed = false
+    const rows = source.value.rows.map((row, i) => {
+      const id = ids.get(sources[i].linkedProjectRowId)
+      if (!id || id === row.linkedProjectRowId) return row
+      changed = true
+      return { ...row, linkedProjectRowId: id }
+    })
+    if (changed) replacements.set(source, { ...source, value: { ...source.value, rows } })
+  }
+  return replacements.size ? blocks.map(b => replacements.get(b) ?? b) : blocks
+}
+
 /**
  * API Experience → 프론트엔드 ExperienceV2 변환
  */
@@ -1134,7 +1187,7 @@ export function toExperienceV2(exp: Experience): ExperienceV2 {
     return {
       ...base,
       coreBlocks,
-      extensionBlocks,
+      extensionBlocks: restoreProjectLinks(tmpl, extensionBlocks, b => b.key ? fields[b.key] : undefined),
       customBlocks: [
         ...customEntriesToBlocks(content.custom ?? []),
         ...orphanFieldsToBlocks(fields, consumedKeys),
@@ -1168,6 +1221,8 @@ export function toExperienceV2(exp: Experience): ExperienceV2 {
   }
 
   const tmpl = getTemplateForType(typeId)
+  const rawExt = storedBlocks(content.extensionBlocks ?? [])
+  const originalById = new Map(savedExt.map((b, i) => [b.id, rawExt[i].value]))
   const coreKeyByLabel = labelKeyMap(tmpl.commonCore.blocks)
   const extKeyByLabel = labelKeyMap(tmpl.extensions.flatMap(s => s.blocks))
 
@@ -1341,7 +1396,7 @@ export function toExperienceV2(exp: Experience): ExperienceV2 {
       const options = coreTemplateByLabel.get(keyed.label)?.options
       return options && !keyed.options ? { ...keyed, options } : keyed
     }),
-    extensionBlocks: matchedExt,
+    extensionBlocks: restoreProjectLinks(tmpl, matchedExt, b => originalById.get(b.id)),
     customBlocks: [...savedCustom, ...orphanExt],
   }
 }

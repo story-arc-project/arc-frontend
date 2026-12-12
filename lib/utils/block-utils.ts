@@ -833,7 +833,7 @@ function isIntactArtifact(a: unknown): boolean {
   return true
 }
 
-const isPlainObject = (x: unknown): x is Record<string, unknown> =>
+export const isPlainObject = (x: unknown): x is Record<string, unknown> =>
   !!x && typeof x === 'object' && !Array.isArray(x)
 
 /**
@@ -1461,6 +1461,10 @@ export function normalizeBlockForRender(block: Block): Block {
   return { ...normalized, value: normalizeBlockValue(block.type, undefined, { options: block.options }) }
 }
 
+export function storedBlocks(blocks: Block[]): Block[] {
+  return Array.isArray(blocks) ? blocks.filter(b => !!b && typeof b === 'object') : []
+}
+
 export function normalizeBlocks(
   blocks: Block[],
   defsOf?: (block: Block) => BlockDefs | undefined,
@@ -1469,7 +1473,7 @@ export function normalizeBlocks(
   idScope = 'blk',
 ): Block[] {
   if (!Array.isArray(blocks)) return []
-  const kept = blocks.filter(b => !!b && typeof b === 'object')
+  const kept = storedBlocks(blocks)
   // ⚠️ 블록 `id` 도 이름표다 — `BlockList` 의 수정·삭제가 id 로 블록을 찾으므로 겹치면 둘이
   // 함께 바뀌고 함께 지워진다(React key·드래그 식별자도 모호해진다). 행·열과 같은 규칙으로 간다.
   const ids = dedupeNames(kept.map(b => asIdText(b.id)), i => `${idScope}-${i}`)
