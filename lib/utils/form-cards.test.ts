@@ -59,6 +59,30 @@ describe("동의어 등록 — 코어를 뺀 자리를 이어받은 라벨 (FRT-
 })
 
 describe("computeFormCards", () => {
+  it("FRT-187: 키 우선으로 헤더를 선택하고 다른 키의 동명 블록은 카드에 보존한다", () => {
+    const { core, sections } = sectionsFor("career")
+    const title = core.find(b => b.key === "core.경험명")!
+    const summary = core.find(b => b.key === "core.한 줄 요약")!
+    title.label = "활동 이름"
+    summary.label = "짧은 설명"
+    const collision: Block = { ...title, id: "future", key: "future.title", label: "경험명" }
+    const legacy = { ...title, id: "legacy", key: undefined, label: "경험명" }
+    const legacySummary = { ...summary, id: "legacy-summary", key: undefined, label: "한 줄 요약" }
+    const r = computeFormCards([collision, legacy, legacySummary, ...core], sections)
+    expect(r.titleBlock).toBe(title)
+    expect(r.summaryBlock).toBe(summary)
+    expect(r.cards.flatMap(c => c.blocks)).toContain(collision)
+  })
+
+  it("FRT-187: 다른 키의 동명 블록을 헤더로 폴백하지 않는다", () => {
+    const { core, sections } = sectionsFor("career")
+    const title = core.find(b => b.key === "core.경험명")!
+    const collision = { ...title, key: "future.title" }
+    const r = computeFormCards([collision], sections)
+    expect(r.titleBlock).toBeUndefined()
+    expect(r.cards.flatMap(c => c.blocks)).toContain(collision)
+  })
+
   it("헤더(경험명/요약)를 key 로 추출하고 카드에 넣지 않는다", () => {
     const { core, sections } = sectionsFor("career")
     const r = computeFormCards(core, sections)

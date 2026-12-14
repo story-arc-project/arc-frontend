@@ -2,8 +2,82 @@ import { describe, it, expect, vi, afterEach } from "vitest"
 import { render, screen, cleanup, fireEvent, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
-import type { ExperienceV2 } from "@/types/archive"
+import type { Block, ExperienceV2 } from "@/types/archive"
 import ExperienceFormV2 from "./ExperienceFormV2"
+import * as templates from "@/lib/constants/templates-v2"
+
+describe("FRT-187 코어 필드 안정키", () => {
+  function textBlock(id: string, label: string, text: string, key?: string): Block {
+    return { id, label, key, type: "text", value: { type: "text", text } }
+  }
+
+  function record(coreBlocks: Block[]): ExperienceV2 {
+    return {
+      id: "stable-core", userId: "u1", typeId: "extracurricular",
+      title: "저장 제목", summary: "저장 요약", status: "complete", tags: [],
+      coreBlocks, extensionBlocks: [], customBlocks: [], hiddenKeys: [],
+      createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z",
+    }
+  }
+
+  it.each(["완료", "초안 저장"])("라벨이 바뀐 안정키 값을 헤더에서 편집하고 %s 저장한다", async button => {
+    const onSave = vi.fn()
+    const onUnsavedChange = vi.fn()
+    const user = userEvent.setup()
+    const unrelated = textBlock("future", "경험명", "다른 필드", "future.title")
+    render(<ExperienceFormV2 mode="edit" initialExperience={record([
+      unrelated,
+      textBlock("legacy-title", "경험명", "옛 제목"),
+      textBlock("title", "활동 이름", "키 제목", "core.경험명"),
+      textBlock("legacy-summary", "한 줄 요약", "옛 요약"),
+      textBlock("summary", "짧은 설명", "키 요약", "core.한 줄 요약"),
+    ])} onSave={onSave} onCancel={() => {}} onUnsavedChange={onUnsavedChange} />)
+    expect(screen.getAllByRole("textbox", { name: "경험명" })[0]).toHaveValue("키 제목")
+    expect(screen.getByRole("textbox", { name: "한 줄 요약" })).toHaveValue("키 요약")
+    expect(onUnsavedChange).not.toHaveBeenCalledWith(true)
+    await user.type(screen.getAllByRole("textbox", { name: "경험명" })[0], " 수정")
+    expect(onUnsavedChange).toHaveBeenLastCalledWith(true)
+    await user.click(screen.getByRole("button", { name: button }))
+    expect(onSave).toHaveBeenCalledOnce()
+    expect(onSave.mock.calls[0][0]).toMatchObject({ title: "키 제목 수정", summary: "키 요약" })
+    expect(onSave.mock.calls[0][0].coreBlocks).toContainEqual(unrelated)
+  })
+
+  it("키 없는 레거시 제목과 요약을 편집·저장한다", async () => {
+    const user = userEvent.setup()
+    const onSave = vi.fn()
+    render(<ExperienceFormV2 mode="edit" initialExperience={record([
+      textBlock("title", "경험명", "레거시 제목"), textBlock("summary", "한 줄 요약", "레거시 요약"),
+    ])} onSave={onSave} onCancel={() => {}} />)
+    await user.click(screen.getByRole("button", { name: "완료" }))
+    expect(onSave.mock.calls[0][0]).toMatchObject({ title: "레거시 제목", summary: "레거시 요약" })
+  })
+
+  it("다른 키의 동명 필드는 보존하고 누락된 제목을 저장 제목에서 복구한다", async () => {
+    const onSave = vi.fn()
+    const user = userEvent.setup()
+    const unrelated = textBlock("future", "경험명", "다른 필드", "future.title")
+    render(<ExperienceFormV2 mode="edit" initialExperience={record([unrelated])} onSave={onSave} onCancel={() => {}} />)
+    expect(screen.getAllByRole("textbox", { name: "경험명" })[0]).toHaveValue("저장 제목")
+    await user.click(screen.getByRole("button", { name: "완료" }))
+    expect(onSave.mock.calls[0][0]).toMatchObject({ title: "저장 제목" })
+    expect(onSave.mock.calls[0][0].coreBlocks).toContainEqual(unrelated)
+  })
+
+  it("템플릿의 경험명 문구가 바뀌어도 누락된 제목을 복구한다", () => {
+    const template = templates.getTemplateForType("extracurricular")
+    vi.spyOn(templates, "getTemplateForType").mockReturnValue({
+      ...template,
+      commonCore: { ...template.commonCore, blocks: template.commonCore.blocks.map(b =>
+        b.key === "core.경험명" ? { ...b, label: "활동 이름" } : b,
+      ) },
+    })
+    const onUnsavedChange = vi.fn()
+    render(<ExperienceFormV2 mode="edit" initialExperience={record([])} onSave={() => {}} onCancel={() => {}} onUnsavedChange={onUnsavedChange} />)
+    expect(screen.getByRole("textbox", { name: "경험명" })).toHaveValue("저장 제목")
+    expect(onUnsavedChange).not.toHaveBeenCalledWith(true)
+  })
+})
 
 /**
  * FRT-54 — 경험명(title) 빈 값 저장 차단 회귀 가드.
