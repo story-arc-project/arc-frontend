@@ -36,6 +36,7 @@ import { capture } from "@/lib/analytics"
 import {
   completedCardIds,
   computeFormCards,
+  findCoreHeaderBlock,
   computeFormProgress,
   filledQualitativeKeys,
   type FormCompletionSnapshot,
@@ -236,8 +237,8 @@ const ExperienceFormV2 = forwardRef<ExperienceFormV2Handle, ExperienceFormV2Prop
       // (제목 수정·복구 불가). 템플릿의 경험명 블록을 기존 title 로 채워 항상 편집 가능하게 한다.
       setCoreBlocks(prev => {
         const base = prev.length === 0 ? initialExperience.coreBlocks : prev
-        if (base.some(b => b.label === "경험명")) return base
-        const titleTemplate = tmpl.commonCore.blocks.find(b => b.label === "경험명")
+        if (findCoreHeaderBlock(base, "title")) return base
+        const titleTemplate = findCoreHeaderBlock(tmpl.commonCore.blocks, "title")
         if (!titleTemplate) return base
         const [seeded] = cloneBlocks([titleTemplate])
         seeded.value = { type: "text", text: initialExperience.title ?? "" }
@@ -573,7 +574,7 @@ const ExperienceFormV2 = forwardRef<ExperienceFormV2Handle, ExperienceFormV2Prop
 
     // Extract title from first core text block. 편집 모드에서는 로드 시 "경험명"
     // 블록을 항상 materialize 하므로(아래 useEffect), 모든 레코드에서 이 블록이 존재한다.
-    const titleBlock = coreBlocks.find(b => b.label === "경험명")
+    const titleBlock = findCoreHeaderBlock(coreBlocks, "title")
     const titleVal = titleBlock?.value
     const title = titleVal && titleVal.type === "text" ? titleVal.text : ""
 
@@ -585,7 +586,7 @@ const ExperienceFormV2 = forwardRef<ExperienceFormV2Handle, ExperienceFormV2Prop
     setTitleError(false)
 
     // Extract summary
-    const summaryBlock = coreBlocks.find(b => b.label === "한 줄 요약")
+    const summaryBlock = findCoreHeaderBlock(coreBlocks, "summary")
     const summaryVal = summaryBlock?.value
     const summary = summaryVal && summaryVal.type === "text" ? summaryVal.text : ""
 

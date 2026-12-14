@@ -50,8 +50,15 @@ const TITLE_KEY = "core.경험명"
 const SUMMARY_KEY = "core.한 줄 요약"
 const EVIDENCE_KEY = "core.증빙 자료"
 
-function isTitle(b: Block): boolean { return b.key === TITLE_KEY || b.label === "경험명" }
-function isSummary(b: Block): boolean { return b.key === SUMMARY_KEY || b.label === "한 줄 요약" }
+function isTitle(b: Block): boolean { return b.key === TITLE_KEY || (!b.key && b.label === "경험명") }
+function isSummary(b: Block): boolean { return b.key === SUMMARY_KEY || (!b.key && b.label === "한 줄 요약") }
+
+/** 안정키가 있는 블록을 먼저 선택한다. 라벨 폴백은 키 없는 레거시에만 허용한다. */
+export function findCoreHeaderBlock(blocks: Block[], field: "title" | "summary"): Block | undefined {
+  const key = field === "title" ? TITLE_KEY : SUMMARY_KEY
+  const label = field === "title" ? "경험명" : "한 줄 요약"
+  return blocks.find(b => b.key === key) ?? blocks.find(b => !b.key && b.label === label)
+}
 /** 코어 증빙 자료 블록은 항상 evidence 카드에 표시 — dedup 대상에서 제외. */
 function isEvidenceBlock(b: Block): boolean { return b.key === EVIDENCE_KEY || b.label === "증빙 자료" }
 
@@ -112,8 +119,8 @@ export function computeFormCards(
     s.blocks.some(b => !isShownInForm(b)) ? { ...s, blocks: s.blocks.filter(isShownInForm) } : s,
   )
 
-  const titleBlock = coreBlocks.find(isTitle)
-  const summaryBlock = coreBlocks.find(isSummary)
+  const titleBlock = findCoreHeaderBlock(coreBlocks, "title")
+  const summaryBlock = findCoreHeaderBlock(coreBlocks, "summary")
   // 코어 증빙 자료는 항상 evidence 카드에 넣는다 (원래 formLayout도 별도 추출하여 항상 표시).
   const coreEvidenceBlock = coreBlocks.find(b => !isTitle(b) && !isSummary(b) && isEvidenceBlock(b))
 
