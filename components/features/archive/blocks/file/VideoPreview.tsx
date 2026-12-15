@@ -25,7 +25,7 @@ export default function VideoPreview({ name, url, mimeType, onDelete }: VideoPre
           type="button"
           onClick={onDelete}
           aria-label="첨부 삭제"
-          className="absolute right-2 top-2 flex size-11 shrink-0 sm:size-8 items-center justify-center rounded-full bg-black/60 text-white transition-opacity sm:[@media(hover:hover)]:opacity-0 sm:[@media(hover:hover)]:group-hover:opacity-100 focus:opacity-100"
+          className="flex size-11 items-center justify-center rounded-full bg-black/60 text-white transition-opacity max-sm:my-2 max-sm:ml-auto max-sm:mr-2 sm:absolute sm:right-2 sm:top-2 sm:size-8 sm:[@media(hover:hover)]:opacity-0 sm:[@media(hover:hover)]:group-hover:opacity-100 focus:opacity-100"
         >
           <X size={14} />
         </button>
