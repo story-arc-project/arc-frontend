@@ -62,7 +62,7 @@ function AutoGrowInput({
       aria-label={ariaLabel}
       onChange={onChange}
       onKeyDown={onKeyDown}
-      className="flex-1 resize-none overflow-hidden border-none bg-transparent py-0.5 text-body leading-6 text-text-primary placeholder:text-text-tertiary outline-none"
+      className="flex-1 resize-none overflow-hidden max-sm:min-w-16 border-none bg-transparent py-0.5 text-body leading-6 text-text-primary placeholder:text-text-tertiary outline-none"
     />
   )
 }
@@ -204,7 +204,7 @@ export default function OutcomeList({ block, readOnly, onChange, rowAction }: Ou
           <button
             type="button"
             onClick={() => unlinkRow(row.id)}
-            className="rounded-full p-0.5 leading-none text-brand-dark transition-colors hover:bg-brand-light"
+            className="rounded-full p-0.5 leading-none text-brand-dark transition-colors hover:bg-brand-light max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
             aria-label="프로젝트 연결 해제"
           >
             ×
@@ -216,7 +216,7 @@ export default function OutcomeList({ block, readOnly, onChange, rowAction }: Ou
       <button
         type="button"
         onClick={() => linkRow(row)}
-        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-2 py-0.5 text-caption text-text-secondary transition-colors hover:border-brand hover:text-brand"
+        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-2 max-sm:max-w-full max-sm:wrap-anywhere py-0.5 text-caption text-text-secondary transition-colors hover:border-brand hover:text-brand"
       >
         <Link2 size={12} />
         {linkConfig.label ?? "프로젝트로 연결"}
@@ -295,7 +295,7 @@ export default function OutcomeList({ block, readOnly, onChange, rowAction }: Ou
             data-row-id={row.id}
             // border-b 는 아래에 다음 행이나 '추가' 버튼이 올 때만 구분선이다. 표시용 행 하나만
             // 있는 빈 상태에서는 컨테이너 하단 테두리와 맞닿아 두 줄로 보이므로 뺀다.
-            className={`flex items-start gap-2 px-3 py-2 ${hasPlaceholder ? "" : "border-b border-border"}`}
+            className={`flex items-start gap-2 px-3 py-2 max-sm:flex-wrap ${hasPlaceholder ? "" : "border-b border-border"}`}
           >
             <span className="text-brand font-bold leading-6 shrink-0 select-none">•</span>
             {/* FRT-178: 선택한 역할은 문서대로 텍스트 앞에 뱃지로 붙는다. 아직 실체가 없는
@@ -320,7 +320,7 @@ export default function OutcomeList({ block, readOnly, onChange, rowAction }: Ou
               <button
                 type="button"
                 onClick={() => removeRow(row.id)}
-                className="shrink-0 rounded p-1 leading-6 text-text-tertiary transition-colors hover:text-error"
+                className="shrink-0 rounded p-1 leading-6 text-text-tertiary transition-colors hover:text-error max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
                 aria-label={`${textOf(row).trim() || "항목"} 삭제`}
               >
                 ×

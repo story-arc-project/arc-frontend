@@ -311,7 +311,7 @@ export default function RepeatableCellBlock({ block, readOnly, onChange }: Repea
           <div className="flex gap-2">
             <input
               type="text"
-              className="h-9 flex-1 rounded-md border border-border bg-surface px-3 text-body-sm text-text-primary placeholder:text-text-tertiary focus:border-brand focus:outline-none"
+              className="h-9 flex-1 max-sm:min-w-0 rounded-md border border-border bg-surface px-3 text-body-sm text-text-primary placeholder:text-text-tertiary focus:border-brand focus:outline-none"
               placeholder="열 이름..."
               value={newColLabel}
               onChange={e => setNewColLabel(e.target.value)}
@@ -334,13 +334,13 @@ export default function RepeatableCellBlock({ block, readOnly, onChange }: Repea
               {val.columns.map(col => (
                 <span
                   key={col.key}
-                  className="inline-flex items-center gap-1 bg-surface-secondary border border-border rounded-full pl-2.5 pr-1.5 py-0.5 text-caption text-text-secondary"
+                  className="inline-flex max-w-full items-center gap-1 bg-surface-secondary border border-border rounded-full pl-2.5 pr-1.5 py-0.5 text-caption text-text-secondary"
                 >
-                  {col.label}
+                  <span className="min-w-0 wrap-anywhere">{col.label}</span>
                   <button
                     type="button"
                     onClick={() => removeColumn(col.key)}
-                    className="rounded-full p-0.5 hover:bg-surface-tertiary transition-colors text-text-tertiary hover:text-error"
+                    className="rounded-full p-0.5 hover:bg-surface-tertiary transition-colors text-text-tertiary hover:text-error max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
                     aria-label={`${col.label} 열 삭제`}
                   >
                     ×
@@ -486,7 +486,7 @@ function RowEditor({
             type="button"
             disabled={uploading}
             onClick={onRemove}
-            className="text-text-tertiary hover:text-error transition-colors p-1 rounded disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-text-tertiary"
+            className="text-text-tertiary hover:text-error transition-colors p-1 rounded disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-text-tertiary max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
             aria-label={`${rowLabel} 행 삭제`}
             title={uploading ? "파일을 올리는 중이에요. 잠시 후 지울 수 있어요." : undefined}
           >
@@ -661,7 +661,7 @@ function ArtifactCard({
             type="button"
             disabled={uploading}
             onClick={() => (artifactFilled(a) ? setPendingDelete(true) : onRemove())}
-            className="text-text-tertiary hover:text-error transition-colors p-1 rounded disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-text-tertiary"
+            className="text-text-tertiary hover:text-error transition-colors p-1 rounded disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-text-tertiary max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
             aria-label={`결과물 ${index + 1} 삭제`}
             title={uploading ? "파일을 올리는 중이에요. 잠시 후 지울 수 있어요." : undefined}
           >
@@ -814,7 +814,7 @@ function RowExtraFieldsEditor({
                 onClick={() =>
                   cellFilled(field.value) ? setPendingDelete(field.key) : remove(field.key)
                 }
-                className="shrink-0 rounded p-1 text-text-tertiary hover:text-error transition-colors"
+                className="shrink-0 rounded p-1 text-text-tertiary hover:text-error transition-colors max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
               >
                 <Trash2 size={14} />
               </button>
@@ -1357,13 +1357,13 @@ function TagsCellInput({
           {value.map(tag => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1 bg-surface-brand text-brand-dark rounded-full pl-2.5 pr-1.5 py-0.5 text-caption font-medium"
+              className="inline-flex max-w-full items-center gap-1 bg-surface-brand text-brand-dark rounded-full pl-2.5 pr-1.5 py-0.5 text-caption font-medium"
             >
-              {tag}
+              <span className="min-w-0 wrap-anywhere">{tag}</span>
               <button
                 type="button"
                 onClick={() => onChange(value.filter(v => v !== tag))}
-                className="rounded-full p-0.5 hover:bg-brand-light transition-colors text-brand-dark"
+                className="rounded-full p-0.5 hover:bg-brand-light transition-colors text-brand-dark max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
                 aria-label={ariaLabel ? `${ariaLabel} ${tag} 삭제` : `${tag} 삭제`}
               >
                 ×

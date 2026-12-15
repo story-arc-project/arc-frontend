@@ -49,7 +49,7 @@ export default function TagsBlock({ block, readOnly, onChange }: TagsBlockProps)
           <div className="flex flex-wrap gap-1.5">
             {val.tags.map(tag => (
               <span key={tag} className="bg-surface-brand text-brand-dark rounded-full px-2.5 py-0.5 text-caption font-medium">
-                {tag}
+                <span className="min-w-0 wrap-anywhere">{tag}</span>
               </span>
             ))}
           </div>
@@ -70,13 +70,13 @@ export default function TagsBlock({ block, readOnly, onChange }: TagsBlockProps)
           {val.tags.map(tag => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1 bg-surface-brand text-brand-dark rounded-full pl-2.5 pr-1.5 py-0.5 text-caption font-medium"
+              className="inline-flex max-w-full items-center gap-1 bg-surface-brand text-brand-dark rounded-full pl-2.5 pr-1.5 py-0.5 text-caption font-medium"
             >
-              {tag}
+              <span className="min-w-0 wrap-anywhere">{tag}</span>
               <button
                 type="button"
                 onClick={() => removeTag(tag)}
-                className="rounded-full p-0.5 hover:bg-brand-light transition-colors"
+                className="rounded-full p-0.5 hover:bg-brand-light transition-colors max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
                 aria-label={`${tag} 삭제`}
               >
                 <X size={12} />
@@ -92,7 +92,7 @@ export default function TagsBlock({ block, readOnly, onChange }: TagsBlockProps)
         <input
           id={inputId}
           type="text"
-          className="h-9 flex-1 rounded-md border border-border bg-surface px-3 text-body-sm text-text-primary placeholder:text-text-tertiary focus:border-brand focus:outline-none"
+          className="h-9 flex-1 max-sm:min-w-0 rounded-md border border-border bg-surface px-3 text-body-sm text-text-primary placeholder:text-text-tertiary focus:border-brand focus:outline-none"
           placeholder="태그 입력 후 Enter"
           value={input}
           onChange={e => setInput(e.target.value)}

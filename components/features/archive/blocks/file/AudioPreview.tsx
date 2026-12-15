@@ -30,7 +30,7 @@ export default function AudioPreview({ name, url, mimeType, size, onDelete }: Au
             type="button"
             onClick={onDelete}
             aria-label="첨부 삭제"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-text-tertiary hover:bg-surface-tertiary hover:text-text-primary"
+            className="flex size-11 shrink-0 sm:size-8 items-center justify-center rounded-sm text-text-tertiary hover:bg-surface-tertiary hover:text-text-primary"
           >
             <X size={14} />
           </button>
