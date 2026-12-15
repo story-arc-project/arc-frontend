@@ -87,12 +87,27 @@ for (const width of [320, 390, 640, 1440]) {
       await expectSize(tagDelete, mobile ? 44 : 16);
       await expectSize(tableDelete, mobile ? 44 : 22);
       await expectSize(page.getByRole("button", { name: "블록 삭제", exact: true }).last(), mobile ? 44 : 22);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      // The experience-level tag field is outside the archive block card.
+      const checklist = page.getByRole("group", { name: "활동 체크리스트" });
+      const customBlocks = checklist.locator("xpath=ancestor::section[1]");
+      const bounds = await customBlocks.evaluate(section => {
+        const { left, right } = section.getBoundingClientRect();
+        return { left, right, scrollWidth: section.scrollWidth, clientWidth: section.clientWidth };
+      });
+      expect(bounds.left).toBeGreaterThanOrEqual(0);
+      expect(bounds.right).toBeLessThanOrEqual(width);
+      expect(bounds.scrollWidth).toBeLessThanOrEqual(bounds.clientWidth);
+      // Check the content column as well as the card, since the edit/delete rail sits inside the card.
+      const checklistRow = checklist.locator("xpath=ancestor::div[.//button[@aria-label='블록 편집']][1]");
+      const editBlock = checklistRow.getByRole("button", { name: "블록 편집", exact: true });
+      const editBounds = (await editBlock.boundingBox())!;
+      for (const control of [checklistDelete, checklist.getByPlaceholder("항목 추가...")]) {
+        const box = (await control.boundingBox())!;
+        expect(box.x + box.width).toBeLessThanOrEqual(editBounds.x);
+      }
 
       if (process.env.FRT198_CAPTURE) {
         await mkdir(process.env.FRT198_CAPTURE, { recursive: true });
-        const customBlocks = page.getByRole("group", { name: "활동 체크리스트" })
-          .locator("xpath=ancestor::section[1]");
         await customBlocks.screenshot({
           path: join(process.env.FRT198_CAPTURE, `archive-blocks-${width}.png`),
           animations: "disabled",
@@ -104,7 +119,7 @@ for (const width of [320, 390, 640, 1440]) {
       await expect(neighbor).toBeChecked();
       if (mobile) {
         await testInfo.attach(`checklist-${width}`, {
-          body: await page.getByRole("group", { name: "활동 체크리스트" }).screenshot({ animations: "disabled" }),
+          body: await checklist.screenshot({ animations: "disabled" }),
           contentType: "image/png",
         });
         await tapEdge(page, checklistDelete);

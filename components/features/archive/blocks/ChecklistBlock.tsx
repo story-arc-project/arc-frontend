@@ -73,7 +73,7 @@ export default function ChecklistBlock({
   }
 
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset className="flex flex-col gap-2 max-sm:min-w-0">
       <legend className="text-field-label text-text-primary mb-1">{block.label}</legend>
       <div className="flex flex-wrap gap-2">
         {val.options.map(option => (
