@@ -73,14 +73,14 @@ export default function ChecklistBlock({
   }
 
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset className="flex flex-col gap-2 max-sm:min-w-0">
       <legend className="text-field-label text-text-primary mb-1">{block.label}</legend>
       <div className="flex flex-wrap gap-2">
         {val.options.map(option => (
           <label
             key={option}
             className={[
-              "flex items-center gap-2 cursor-pointer rounded-md border pl-3 pr-1.5 py-2 text-body transition-colors",
+              "flex max-w-full items-center gap-2 cursor-pointer rounded-md border pl-3 pr-1.5 py-2 text-body transition-colors",
               val.checked.includes(option)
                 ? "border-brand bg-surface-brand text-text-primary"
                 : "border-border bg-surface text-text-secondary hover:border-border-strong",
@@ -92,12 +92,12 @@ export default function ChecklistBlock({
               checked={val.checked.includes(option)}
               onChange={() => toggle(option)}
             />
-            {option}
+            <span className="min-w-0 wrap-anywhere">{option}</span>
             {canEdit && (
               <button
                 type="button"
                 onClick={e => { e.preventDefault(); e.stopPropagation(); removeOption(option) }}
-                className="rounded-full p-0.5 hover:bg-brand-light transition-colors"
+                className="rounded-full p-0.5 hover:bg-brand-light transition-colors max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
                 aria-label={`${option} 삭제`}
               >
                 <X size={12} />
@@ -110,7 +110,7 @@ export default function ChecklistBlock({
         <div className="flex gap-2 mt-1">
           <input
             type="text"
-            className="h-9 flex-1 rounded-md border border-border bg-surface px-3 text-body-sm text-text-primary placeholder:text-text-tertiary focus:border-brand focus:outline-none"
+            className="h-9 flex-1 max-sm:min-w-0 rounded-md border border-border bg-surface px-3 text-body-sm text-text-primary placeholder:text-text-tertiary focus:border-brand focus:outline-none"
             placeholder="항목 추가..."
             value={newOption}
             onChange={e => setNewOption(e.target.value)}

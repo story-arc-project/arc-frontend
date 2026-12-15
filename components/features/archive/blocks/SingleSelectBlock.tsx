@@ -298,7 +298,7 @@ export default function SingleSelectBlock({
                       type="button"
                       onClick={() => removeOption(idx)}
                       disabled={options.length <= 1}
-                      className="p-1 text-text-tertiary hover:text-error transition-colors disabled:text-text-disabled disabled:hover:text-text-disabled disabled:cursor-not-allowed"
+                      className="p-1 text-text-tertiary hover:text-error transition-colors disabled:text-text-disabled disabled:hover:text-text-disabled disabled:cursor-not-allowed max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
                       aria-label="옵션 삭제"
                     >
                       <Trash2 size={12} />

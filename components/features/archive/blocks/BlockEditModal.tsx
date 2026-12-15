@@ -145,7 +145,7 @@ export default function BlockEditModal({
                     type="button"
                     onClick={() => setOptions(options.filter((_, i) => i !== idx))}
                     disabled={lockLastOption}
-                    className="p-1 text-text-tertiary hover:text-error transition-colors disabled:text-text-disabled disabled:hover:text-text-disabled disabled:cursor-not-allowed"
+                    className="p-1 text-text-tertiary hover:text-error transition-colors disabled:text-text-disabled disabled:hover:text-text-disabled disabled:cursor-not-allowed max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
                     aria-label="옵션 삭제"
                   >
                     <Trash2 size={12} />
@@ -215,7 +215,7 @@ export default function BlockEditModal({
                   <button
                     type="button"
                     onClick={() => setColumns(columns.filter((_, i) => i !== idx))}
-                    className="p-1 text-text-tertiary hover:text-error transition-colors"
+                    className="p-1 text-text-tertiary hover:text-error transition-colors max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
                     aria-label="열 삭제"
                   >
                     <Trash2 size={12} />
@@ -263,13 +263,13 @@ export default function BlockEditModal({
               {tableColumns.map((col, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex items-center gap-1 bg-surface-secondary border border-border rounded-full pl-2.5 pr-1.5 py-0.5 text-caption text-text-secondary"
+                  className="inline-flex max-w-full items-center gap-1 bg-surface-secondary border border-border rounded-full pl-2.5 pr-1.5 py-0.5 text-caption text-text-secondary"
                 >
-                  {col}
+                  <span className="min-w-0 wrap-anywhere">{col}</span>
                   <button
                     type="button"
                     onClick={() => setTableColumns(tableColumns.filter((_, i) => i !== idx))}
-                    className="rounded-full p-0.5 hover:bg-surface-tertiary transition-colors text-text-tertiary hover:text-error"
+                    className="rounded-full p-0.5 hover:bg-surface-tertiary transition-colors text-text-tertiary hover:text-error max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
                     aria-label={`${col} 삭제`}
                   >
                     ×

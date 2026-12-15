@@ -73,7 +73,7 @@ export default function RoleChips({ value, onChange, readOnly, inline, ariaLabel
   }
 
   return (
-    <span className={`inline-flex flex-wrap items-center gap-1 ${inline ? "" : "w-full"}`}>
+    <span className={`inline-flex flex-wrap items-center gap-1 max-sm:max-w-full max-sm:min-w-0 [&>span]:max-w-full ${inline ? "" : "w-full"}`}>
       {/*
         details: 바깥 클릭 처리 없이 열고 닫히는 드롭다운. 고르면 pick() 이 닫는다.
         칩보다 **앞에** 둬야 태그가 붙어도 요약 버튼 자리가 밀리지 않는다 — 뒤에 두면
@@ -116,11 +116,11 @@ export default function RoleChips({ value, onChange, readOnly, inline, ariaLabel
         const orphan = !roles.includes(role)
         return (
           <RoleBadge key={role} variant={orphan ? "orphan" : "registered"}>
-            {role}
+            <span className="min-w-0 wrap-anywhere">{role}</span>
             <button
               type="button"
               onClick={() => toggle(role)}
-              className="rounded-full p-0.5 leading-none transition-colors hover:bg-brand-light"
+              className="rounded-full p-0.5 leading-none transition-colors hover:bg-brand-light max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
               aria-label={ariaLabel ? `${ariaLabel} ${role} 역할 태그 해제` : `${role} 역할 태그 해제`}
             >
               ×

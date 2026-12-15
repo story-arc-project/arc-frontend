@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs"
 import { expect, userEvent, within } from "storybook/test"
 import { useState } from "react"
+import { delay, http, HttpResponse } from "msw"
 
 import type { Block, RepeatableCellBlockValue } from "@/types/archive"
 import RepeatableCellBlock from "./RepeatableCellBlock"
@@ -475,4 +476,44 @@ export const RowContext: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "행 추가" }))
     await expect(canvas.getByRole("textbox", { name: "2번째 기록 이름" })).toHaveValue("")
   },
+}
+
+/** 결과물과 개별 항목이 붙은 같은 행에서 각 삭제 동작을 독립적으로 확인한다. */
+export const RowRemovalTargets: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        http.post("*/files/presign", async () => {
+          await delay(1000)
+          return HttpResponse.json({ message: "연습용 업로드 응답" }, { status: 400 })
+        }),
+      ],
+    },
+  },
+  render: () => (
+    <Interactive
+      initial={{
+        id: "rc-removal-targets",
+        type: "repeatable-cell",
+        label: "프로젝트 기록",
+        allowRowExtras: true,
+        allowRowArtifacts: true,
+        value: {
+          type: "repeatable-cell",
+          columns: [
+            { key: "name", label: "작업명", blockType: "text" },
+            { key: "tools", label: "사용 도구", blockType: "tags" },
+          ],
+          rows: [
+            {
+              id: "row-1",
+              cells: { name: "사용자 인터뷰", tools: ["연구 도구", "인터뷰자료를정리하는긴태그".repeat(3)] },
+              extraFields: [{ key: "note", label: "인터뷰 메모", blockType: "text", value: "지켜야 할 메모" }],
+              artifacts: [{ id: "artifact-1", url: "https://example.test/interview" }],
+            },
+          ],
+        },
+      }}
+    />
+  ),
 }

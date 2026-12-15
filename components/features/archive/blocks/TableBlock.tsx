@@ -95,7 +95,7 @@ export default function TableBlock({ block, readOnly, onChange }: TableBlockProp
           <button
             type="button"
             onClick={addColumn}
-            className="h-9 rounded-md border border-border bg-surface px-3 text-body-sm text-text-secondary hover:bg-surface-secondary transition-colors"
+            className="h-9 rounded-md border border-border bg-surface px-3 text-body-sm text-text-secondary max-sm:shrink-0 max-sm:whitespace-nowrap hover:bg-surface-secondary transition-colors"
           >
             열 추가
           </button>
@@ -109,7 +109,7 @@ export default function TableBlock({ block, readOnly, onChange }: TableBlockProp
                   {val.columns.map(col => (
                     <th key={col} className="text-left text-caption text-text-secondary font-medium px-3 py-2">{col}</th>
                   ))}
-                  <th className="w-10" />
+                  <th className="w-10 max-sm:w-[52px]" />
                 </tr>
               </thead>
               <tbody>
@@ -130,7 +130,7 @@ export default function TableBlock({ block, readOnly, onChange }: TableBlockProp
                       <button
                         type="button"
                         onClick={() => removeRow(ri)}
-                        className="text-text-tertiary hover:text-error transition-colors p-1 rounded"
+                        className="text-text-tertiary hover:text-error transition-colors p-1 rounded max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
                         aria-label="행 삭제"
                       >
                         <Trash2 size={14} />
@@ -160,7 +160,7 @@ export default function TableBlock({ block, readOnly, onChange }: TableBlockProp
             <div className="flex gap-2 ml-auto min-w-0">
               <input
                 type="text"
-                className="h-9 min-w-0 rounded-md border border-border bg-surface px-3 text-body-sm text-text-primary placeholder:text-text-tertiary focus:border-brand focus:outline-none"
+                className="h-9 min-w-0 max-sm:flex-1 rounded-md border border-border bg-surface px-3 text-body-sm text-text-primary placeholder:text-text-tertiary focus:border-brand focus:outline-none"
                 placeholder="열 추가..."
                 value={newCol}
                 onChange={e => setNewCol(e.target.value)}
@@ -169,7 +169,7 @@ export default function TableBlock({ block, readOnly, onChange }: TableBlockProp
               <button
                 type="button"
                 onClick={addColumn}
-                className="h-9 rounded-md border border-border bg-surface px-3 text-body-sm text-text-secondary hover:bg-surface-secondary transition-colors"
+                className="h-9 rounded-md border border-border bg-surface px-3 text-body-sm text-text-secondary max-sm:shrink-0 max-sm:whitespace-nowrap hover:bg-surface-secondary transition-colors"
               >
                 열 추가
               </button>

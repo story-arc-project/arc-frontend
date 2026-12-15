@@ -414,12 +414,13 @@ function SortableBlockItem({
         모든 블록에 예약하면 어긋남은 사라지지만 **필수 필드까지 같이 좁아져 폼 전체가 전보다
         좁아진다**. 어느 쪽도 "이전 폭 그대로"가 아니다.
 
-        자리는 **블록 안 우상단**(라벨 행의 오른쪽 끝)이다. 기준 박스가 블록 내용이라
+        모바일에서는 44px 버튼과 입력이 겹치지 않도록 오른쪽에 간격을 포함한 공간을 예약한다.
+        데스크톱 자리는 **블록 안 우상단**(라벨 행의 오른쪽 끝)이다. 기준 박스가 블록 내용이라
         `right-0` 이 곧 입력칸의 오른쪽 끝이고, 카드 여백(`px-5`)까지 밀려나 테두리에
         몰려 보이지 않는다. 이 자리는 `N개 항목`(RepeatableCellBlock·OutcomeList) 을
         라벨 옆으로 옮겨서 비워 둔 것이다 — 되돌리면 그 둘과 겹친다.
       */}
-      <div className="relative flex-1 min-w-0">
+      <div className={`relative flex-1 min-w-0 ${onHide && !uploading ? "max-sm:min-h-11 max-sm:pr-[52px]" : ""}`}>
         <BlockRenderer
           block={block}
           onChange={onChange}
@@ -431,7 +432,7 @@ function SortableBlockItem({
           <button
             type="button"
             onClick={onHide}
-            className="absolute right-0 top-0 text-text-tertiary hover:text-text-secondary transition-colors p-1 rounded"
+            className="absolute right-0 top-0 text-text-tertiary hover:text-text-secondary transition-colors p-1 rounded max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
             aria-label={`${block.label} 숨기기`}
           >
             <X size={14} />
@@ -439,7 +440,7 @@ function SortableBlockItem({
         )}
       </div>
       {allowDelete && (
-        <div className="flex flex-col gap-1 mt-1 transition-opacity shrink-0">
+        <div className="flex flex-col gap-1 mt-1 transition-opacity shrink-0 max-sm:items-center">
           {allowEdit && (
             <button
               type="button"
@@ -461,7 +462,7 @@ function SortableBlockItem({
           <button
             type="button"
             onClick={onDelete}
-            className="text-text-tertiary hover:text-error transition-colors p-1 rounded"
+            className="text-text-tertiary hover:text-error transition-colors p-1 rounded max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
             aria-label="블록 삭제"
           >
             <Trash2 size={14} />

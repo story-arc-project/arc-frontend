@@ -223,7 +223,7 @@ export default function RoleHistoryBlock({ block, readOnly, onChange }: RoleHist
               <button
                 type="button"
                 onClick={() => removeRow(row.id)}
-                className="shrink-0 rounded p-1 text-text-tertiary transition-colors hover:text-error"
+                className="shrink-0 rounded p-1 text-text-tertiary transition-colors hover:text-error max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center"
                 aria-label={`${roleOf(row) || "역할"} 삭제`}
               >
                 ×

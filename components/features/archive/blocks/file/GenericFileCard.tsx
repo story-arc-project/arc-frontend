@@ -44,11 +44,11 @@ export default function GenericFileCard({
   const safeHref = getSafeDownloadHref(url)
 
   return (
-    <div className="group relative flex items-center gap-3 rounded-md border border-border bg-surface px-4 py-3">
+    <div className="group relative flex items-center gap-3 max-sm:flex-wrap rounded-md border border-border bg-surface px-4 py-3">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-surface-tertiary text-text-secondary">
         {icon ?? <FileIcon size={18} />}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:min-w-16">
         <div className="flex items-center gap-2">
           <span className="truncate text-body text-text-primary">{name || "파일"}</span>
           {badge && (
@@ -79,7 +79,7 @@ export default function GenericFileCard({
           type="button"
           onClick={onDelete}
           aria-label={actionName("첨부 삭제")}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-text-tertiary hover:bg-surface-tertiary hover:text-text-primary"
+          className="flex size-11 shrink-0 sm:size-8 items-center justify-center rounded-sm text-text-tertiary hover:bg-surface-tertiary hover:text-text-primary"
         >
           <X size={14} />
         </button>
