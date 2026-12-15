@@ -99,11 +99,11 @@ for (const width of [320, 390, 640, 1440]) {
       expect(bounds.scrollWidth).toBeLessThanOrEqual(bounds.clientWidth);
       // Check the content column as well as the card, since the edit/delete rail sits inside the card.
       const checklistRow = checklist.locator("xpath=ancestor::div[.//button[@aria-label='블록 편집']][1]");
-      const editBlock = checklistRow.getByRole("button", { name: "블록 편집", exact: true });
-      const editBounds = (await editBlock.boundingBox())!;
+      const actionRail = checklistRow.getByRole("button", { name: "블록 편집", exact: true }).locator("..");
+      const railBounds = (await actionRail.boundingBox())!;
       for (const control of [checklistDelete, checklist.getByPlaceholder("항목 추가...")]) {
         const box = (await control.boundingBox())!;
-        expect(box.x + box.width).toBeLessThanOrEqual(editBounds.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(railBounds.x);
       }
 
       if (process.env.FRT198_CAPTURE) {
